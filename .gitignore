@@ -2,6 +2,9 @@
 /target/
 build/
 dist/
+# Aiken writes plutus.json next to the validators too; the committed copy
+# is blueprint/plutus.json.
+on-chain/plutus.json
 # Generated code (e.g. blueprint bundled into the off-chain library)
 *.generated.ts
 
@@ -13,6 +16,8 @@ node_modules/
 # The off-chain secrets file (MNEMONIC). The root .env is the shared
 # connection seam and is committed.
 off-chain/.env
+# Frontend provider key (see frontend/.env.example).
+frontend/.env
 
 # IDE
 .idea/

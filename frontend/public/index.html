@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KUNCI — Cliff Vesting on Cardano</title>
+<link rel="icon" href="/logo.png" />
+<style>
+  :root { --blue:#0033ad; --gold:#f5c518; --ink:#0b1220; --card:#121a2e; --line:#24304d; --text:#e8ecf6; --muted:#9aa7c2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--ink); color:var(--text); }
+  header { display:flex; align-items:center; gap:14px; padding:18px 24px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header img { width:44px; height:44px; border-radius:10px; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+  header .tag { color:var(--gold); font-size:13px; }
+  .badge { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12px; color:var(--muted); }
+  main { max-width:980px; margin:0 auto; padding:24px; display:grid; gap:20px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  h2 { margin:0 0 12px; font-size:16px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:#0d1526; color:var(--text); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:9px; padding:10px 16px; font-weight:600; cursor:pointer; }
+  button.gold { background:var(--gold); color:#1a1400; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:13px; }
+  .schedule { border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:12px; }
+  .bar { height:10px; background:#0d1526; border-radius:999px; overflow:hidden; margin:8px 0; }
+  .bar > div { height:100%; background:linear-gradient(90deg,var(--blue),var(--gold)); }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+  #log { white-space:pre-wrap; font-size:13px; color:var(--muted); max-height:180px; overflow:auto; }
+  .phase { font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--gold); }
+</style>
+<script src="/config.js"></script>
+<script type="importmap">
+{ "imports": { "@meshsdk/core": "https://esm.sh/@meshsdk/core@2.0.1" } }
+</script>
+</head>
+<body>
+<header>
+  <img src="/logo.png" alt="KUNCI logo" />
+  <div>
+    <h1>KUNCI</h1>
+    <div class="tag">Lock it. Vest it. Claim it.</div>
+  </div>
+  <span class="badge" id="networkBadge">network: …</span>
+  <span class="badge mono" id="scriptBadge">script: …</span>
+  <span style="flex:1"></span>
+  <select id="walletSelect" style="width:auto"></select>
+  <button id="connectBtn" class="gold">Connect wallet</button>
+</header>
+
+<main>
+  <section id="providerSection">
+    <h2>Provider</h2>
+    <p class="muted" id="providerStatus">Checking configuration…</p>
+    <div class="grid" id="providerForm" hidden>
+      <div>
+        <label for="projectId">Blockfrost / Demeter project ID (preprod)</label>
+        <input id="projectId" placeholder="preprod…" autocomplete="off" />
+      </div>
+      <div>
+        <label for="providerUrl">…or Blockfrost-compatible base URL (Demeter)</label>
+        <input id="providerUrl" placeholder="https://…" autocomplete="off" />
+      </div>
+    </div>
+    <p class="muted">Keys stay in your browser (localStorage) or come from <span class="mono">frontend/.env</span> — see <span class="mono">.env.example</span>.</p>
+  </section>
+
+  <section>
+    <h2>Create vesting schedule</h2>
+    <p class="muted">You are the locker. Tokens unlock linearly behind a cliff; nothing is claimable before the cliff, then the accrued amount unlocks at once.</p>
+    <label for="beneficiary">Beneficiary address</label>
+    <input id="beneficiary" placeholder="addr_test1…" autocomplete="off" />
+    <div class="grid">
+      <div>
+        <label for="assetUnit">Asset unit ("lovelace" or policyId+nameHex)</label>
+        <input id="assetUnit" value="lovelace" autocomplete="off" />
+      </div>
+      <div>
+        <label for="amount">Amount (smallest unit; lovelace for ada)</label>
+        <input id="amount" type="number" min="1" value="10000000" />
+      </div>
+    </div>
+    <div class="grid">
+      <div><label for="startTime">Start</label><input id="startTime" type="datetime-local" /></div>
+      <div><label for="cliffTime">Cliff</label><input id="cliffTime" type="datetime-local" /></div>
+      <div><label for="endTime">End</label><input id="endTime" type="datetime-local" /></div>
+      <div><label for="recoveryTime">Recovery (locker)</label><input id="recoveryTime" type="datetime-local" /></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="lockBtn" disabled>Lock vesting</button>
+      <span class="muted">Schedule is validated before locking — a cliff outside [start, end] is rejected here, never locked.</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="row">
+      <h2 style="margin:0">Schedules</h2>
+      <span style="flex:1"></span>
+      <button id="refreshBtn">Refresh</button>
+    </div>
+    <p class="muted" id="schedulesStatus">Connect a wallet and configure a provider to load schedules.</p>
+    <div id="schedules"></div>
+  </section>
+
+  <section>
+    <h2>Log</h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

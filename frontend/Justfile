@@ -1,0 +1,27 @@
+# Frontend component (static dashboard, zero npm dependencies)
+# Part of kunci
+#
+# `dev` serves the dashboard against preprod (or a local devnet when the
+# shared ../.env carries INDEXER_URL). Provider access comes from .env —
+# copy .env.example to .env and add a Blockfrost/Demeter preprod key, or
+# paste the key in the page. The validator is read from
+# ../blueprint/plutus.json at request time, so run `just build-on-chain`
+# first.
+
+# Syntax-check the server, the app, and the pure vesting logic.
+build:
+    node --check server.mjs
+    node --check public/app.js
+    node --check public/vesting-logic.js
+    @echo 'frontend build ok (static, nothing to bundle)'
+
+# Unit tests for the pure schedule logic (mirrors off-chain vesting tests).
+test:
+    node --test "test/*.test.mjs"
+
+# Serve the dashboard (http://localhost:3000, PORT overrides).
+dev:
+    node server.mjs
+
+clean:
+    @echo 'nothing to clean (no build artifacts)'

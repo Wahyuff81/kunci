@@ -22,11 +22,19 @@ locker recovery after `recovery_time`) are preserved. See
 ```bash
 just build-on-chain   # compile validators -> blueprint/plutus.json
 just test-on-chain    # Aiken unit tests (cliff vesting + gift-card example)
+just test-off-chain   # MeshJS builder tests (validation, datum, claimable)
+just frontend         # dashboard on http://localhost:3000 (preprod)
 ```
 
-Status: on-chain cliff vesting + unit tests done. Off-chain builders,
-frontend, and preprod deployment are in progress (script address and demo
-token policy ID will be listed here once deployed).
+Status: on-chain cliff vesting, off-chain builders (lock / batch claim /
+cancel with cliff validation, `off-chain/src/vesting.ts`), and the frontend
+dashboard (`frontend/`, one command, provider key via `frontend/.env` — see
+`frontend/.env.example`) are done. Preprod deployment is next: the validator
+is unparameterised, so its script hash is
+`3c5c20433c0269ab9435cfea81ea1e6b0ab683971457c2f8ea0822b5` and its testnet
+(preprod/preview) enterprise address is
+`addr_test1wq79cgzr8spxn2u5xh874q02re4s4d5rju290shcagyz9dg5yt0lw`; the demo
+token policy ID will be listed here once minted on preprod.
 
 ---
 
@@ -40,6 +48,7 @@ kunci/
 ├── AGENTS.md                   # Guidance for AI coding agents (CLAUDE.md imports it)
 ├── on-chain/                   # Aiken
 ├── off-chain/                  # MeshJS (TypeScript)
+├── frontend/                   # Static dashboard (`just frontend`)
 ├── devnet/                     # Yaci DevKit (TypeScript)
 ├── blueprint/                  # CIP-57 Plutus blueprint (drop or build plutus.json here)
 ├── spec/                       # Protocol specification (plain Markdown)

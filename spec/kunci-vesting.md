@@ -80,7 +80,9 @@ rejection, two-instance batching, and cancel timing/authorization.
 ## Status
 
 - [x] On-chain cliff vesting + unit tests (`just test-on-chain`)
-- [ ] Off-chain builders (lock/claim/cancel with cliff validation)
-- [ ] Frontend dashboard (create, schedules, claim, cancel)
+- [x] Off-chain builders (lock/claim/cancel with cliff validation,
+      `off-chain/src/vesting.ts`, `just test-off-chain`)
+- [x] Frontend dashboard (create, schedules, claim, cancel;
+      `just frontend`, provider key via `frontend/.env`)
 - [ ] Preprod deployment (script address + demo token policy in README)
 - [ ] Devnet e2e (`just test-integration`, needs Docker)
