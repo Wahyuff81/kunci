@@ -49,20 +49,28 @@ function providerSettings() {
 }
 
 async function makeProvider() {
-  const { BlockfrostProvider, YaciProvider } = await loadMesh();
+  const { BlockfrostProvider, KoiosProvider, YaciProvider } = await loadMesh();
   const settings = providerSettings();
   if (settings.indexerUrl) return new YaciProvider(settings.indexerUrl);
   if (settings.providerUrl) return new BlockfrostProvider(settings.providerUrl);
   if (settings.projectId) return new BlockfrostProvider(settings.projectId);
+  // Keyless fallback: public Koios API for the testnets, so the dashboard
+  // works on preprod/preview with no provider key at all.
+  if (config.network === "preprod" || config.network === "preview") {
+    return new KoiosProvider(`https://${config.network}.koios.rest/api/v1`);
+  }
   return null;
 }
 
 function refreshProviderUi() {
   const settings = providerSettings();
   const configured = settings.indexerUrl || settings.providerUrl || settings.projectId;
+  const koiosFallback = !configured && (config.network === "preprod" || config.network === "preview");
   $("providerStatus").textContent = configured
     ? `Provider configured (${settings.indexerUrl ? "local devnet indexer" : settings.providerUrl ? "custom base URL" : "project ID"}), network ${config.network}.`
-    : "No provider configured yet — paste a preprod Blockfrost/Demeter key below.";
+    : koiosFallback
+      ? `Provider: public Koios API (keyless), network ${config.network}. Paste a Blockfrost/Demeter key below to override.`
+      : "No provider configured yet — paste a preprod Blockfrost/Demeter key below.";
   $("providerForm").hidden = Boolean(configured);
 }
 

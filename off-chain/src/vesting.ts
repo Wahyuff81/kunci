@@ -85,7 +85,7 @@ export const VESTING_TX_TTL_MS = 600_000;
  * Any excess over the vested remainder is a min-ada deposit, recovered at
  * full claim; it is never part of the protected remainder.
  */
-export const MIN_OUTPUT_LOVELACE = 1_500_000n;
+export const MIN_OUTPUT_LOVELACE = 2_000_000n;
 
 const HASH_HEX = /^[0-9a-f]{56}$/;
 const EVEN_HEX = /^([0-9a-f]{2})*$/;

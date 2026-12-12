@@ -29,12 +29,25 @@ just frontend         # dashboard on http://localhost:3000 (preprod)
 Status: on-chain cliff vesting, off-chain builders (lock / batch claim /
 cancel with cliff validation, `off-chain/src/vesting.ts`), and the frontend
 dashboard (`frontend/`, one command, provider key via `frontend/.env` — see
-`frontend/.env.example`) are done. Preprod deployment is next: the validator
-is unparameterised, so its script hash is
+`frontend/.env.example`) are done. **Live on preprod** (12 Dec 2026): the
+validator is unparameterised, so its script hash is
 `3c5c20433c0269ab9435cfea81ea1e6b0ab683971457c2f8ea0822b5` and its testnet
 (preprod/preview) enterprise address is
-`addr_test1wq79cgzr8spxn2u5xh874q02re4s4d5rju290shcagyz9dg5yt0lw`; the demo
-token policy ID will be listed here once minted on preprod.
+`addr_test1wq79cgzr8spxn2u5xh874q02re4s4d5rju290shcagyz9dg5yt0lw`.
+
+Preprod demo evidence (full cycle: mint → lock → claim after cliff →
+cancel after recovery; schedule cliff +90 s, end +360 s, recovery +420 s;
+2 ADA + 1,000 KUNCI demo tokens):
+
+| Step | Tx hash |
+|---|---|
+| Mint 1,000 KUNCI (policy `13bc3bd204beaf8c56b94c870418606c9d4f863e1e09426eeb822bb4`) | `867054577e65473cd256d8dd2e3951739c1ba6aa6dbc16472909560474d3a66d` |
+| Lock | `1a00c00e249da0e7123c84e0c669ea82b302e04c6203c2ad273a10ff8c0a8024` |
+| Claim (after cliff) | `77917a1da19e87cd48da9e3faab624ef85de6411ce2dec2a29a87faf2fbdb166` |
+| Cancel (after recovery) | `8fd9bafd7223be5fe3f533d4b729a694e759eab8260f9e8ce8e26b1b962ea6b8` |
+
+Reproduce with a funded preprod wallet:
+`cd off-chain && npx tsx scripts/preprod-demo.mts` (Koios keyless).
 
 ---
 

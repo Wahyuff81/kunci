@@ -98,7 +98,7 @@ server.listen(port, () => {
   console.log(`KUNCI frontend: http://localhost:${port}  (network: ${config.network})`);
   if (!config.blockfrostProjectId && !config.providerUrl && !config.indexerUrl) {
     console.log(
-      "No provider configured — set BLOCKFROST_PROJECT_ID or PROVIDER_URL in frontend/.env (see .env.example), or paste a key in the page.",
+      "No provider key configured — the dashboard falls back to the public Koios API on preprod/preview; set BLOCKFROST_PROJECT_ID or PROVIDER_URL in frontend/.env (see .env.example) to override.",
     );
   }
 });
