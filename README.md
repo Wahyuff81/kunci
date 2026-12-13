@@ -10,6 +10,8 @@ campaigns, built for the Cardano DevEx Hackathon. A project locks tokens
 linearly over time behind a **cliff**, and the beneficiary claims from a
 dashboard.
 
+Team: Wahyu Dianto (solo)
+
 The on-chain validator (`on-chain/validators/kunci_vesting.ak`) is a fork of
 IOG contracts-library **linear vesting** with the cliff the library spec
 names as a future additive change: nothing is claimable before
